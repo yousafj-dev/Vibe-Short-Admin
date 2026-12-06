@@ -1,0 +1,96 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+interface ConfirmDialogProps {
+  open: boolean;
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  danger?: boolean;
+  /** Optional text input (e.g. provider reference, reject reason). */
+  inputLabel?: string;
+  inputPlaceholder?: string;
+  inputRequired?: boolean;
+  onCancel: () => void;
+  onConfirm: (inputValue: string) => Promise<void>;
+}
+
+export default function ConfirmDialog({
+  open,
+  title,
+  body,
+  confirmLabel,
+  danger,
+  inputLabel,
+  inputPlaceholder,
+  inputRequired,
+  onCancel,
+  onConfirm,
+}: ConfirmDialogProps) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!open) return null;
+
+  const handleConfirm = async () => {
+    if (inputLabel && inputRequired && !value.trim()) {
+      setError("This field is required.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await onConfirm(value.trim());
+      setValue("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h2 className="text-lg font-bold text-navy-900">{title}</h2>
+        <div className="mt-2 text-sm text-slate-600">{body}</div>
+        {inputLabel && (
+          <label className="mt-4 block">
+            <span className="text-sm font-semibold text-slate-700">
+              {inputLabel}
+            </span>
+            <input
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={inputPlaceholder}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-navy-600"
+            />
+          </label>
+        )}
+        {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            onClick={onCancel}
+            disabled={busy}
+            className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleConfirm}
+            disabled={busy}
+            className={`rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50 ${
+              danger
+                ? "bg-red-600 hover:bg-red-500"
+                : "bg-brand-600 hover:bg-brand-500"
+            }`}
+          >
+            {busy ? "Working…" : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
