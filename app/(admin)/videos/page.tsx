@@ -12,6 +12,7 @@ import { deleteVideoDoc, removeVideo } from "@/lib/admin";
 import { formatDate, toDate } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { PlayIcon } from "@/components/icons";
 
 interface Video {
   id: string;
@@ -70,24 +71,23 @@ export default function VideosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-navy-900">Videos</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="text-sm text-slate-500">
         “Remove” is the app&apos;s moderation action (the video leaves every
         feed but the record stays). “Delete” erases the video document
         completely and cannot be undone.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-lg bg-green-50 px-4 py-3 font-medium text-green-800">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 font-medium text-red-700">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
           {error}
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
           No videos yet.
         </div>
       )}
@@ -95,10 +95,13 @@ export default function VideosPage() {
         {rows?.map((v) => (
           <div
             key={v.id}
-            className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
+              <span className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
+                <PlayIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-bold text-navy-900">
                     {v.caption || "(no caption)"}

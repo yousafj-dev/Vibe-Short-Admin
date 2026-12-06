@@ -94,19 +94,18 @@ export default function UsersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-navy-900">Users</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="text-sm text-slate-500">
         Suspending is the app&apos;s own block: a suspended user sees the
         suspended screen in the app and cannot post. The reason is recorded
         on the account.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-lg bg-green-50 px-4 py-3 font-medium text-green-800">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 font-medium text-red-700">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
           {error}
         </p>
       )}
@@ -114,10 +113,10 @@ export default function UsersPage() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search by name, username, email or uid…"
-        className="mt-5 w-full max-w-md rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-navy-600"
+        className="mt-5 w-full max-w-md rounded-xl border border-violet-200 bg-white px-3 py-2.5 shadow-soft outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
       />
       {rows && filtered.length === 0 && (
-        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
           No users match.
         </div>
       )}
@@ -125,7 +124,7 @@ export default function UsersPage() {
         {filtered.map((u) => (
           <div
             key={u.uid}
-            className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -152,7 +151,7 @@ export default function UsersPage() {
                   {u.username ? `@${u.username} · ` : ""}
                   {u.email || "no email stored"}
                 </div>
-                <div className="mt-1 text-sm text-slate-600">
+                <div className="text-sm text-slate-500">
                   Wallet:{" "}
                   <span className="font-semibold">
                     {formatCoins(pkrToCoins(u.availablePkr))} coins

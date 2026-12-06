@@ -108,24 +108,23 @@ export default function ReportsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-navy-900">Reports</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="text-sm text-slate-500">
         Reports sent from inside the app. Resolving or dismissing records your
         decision; removing a video takes it out of every feed and resolves
         its open reports.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-lg bg-green-50 px-4 py-3 font-medium text-green-800">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 font-medium text-red-700">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
           {error}
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
           No reports yet.
         </div>
       )}
@@ -133,7 +132,7 @@ export default function ReportsPage() {
         {rows?.map((r) => (
           <div
             key={r.id}
-            className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
