@@ -4,14 +4,32 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
+import {
+  DashboardIcon,
+  WalletIcon,
+  FlagIcon,
+  UsersIcon,
+  VideoIcon,
+  PlayIcon,
+  LogoutIcon,
+  LockIcon,
+} from "./icons";
 
 const NAV = [
-  { href: "/", label: "Dashboard", icon: "▦" },
-  { href: "/withdrawals", label: "Withdrawals", icon: "💸" },
-  { href: "/reports", label: "Reports", icon: "🚩" },
-  { href: "/users", label: "Users", icon: "👥" },
-  { href: "/videos", label: "Videos", icon: "🎬" },
+  { href: "/", label: "Dashboard", Icon: DashboardIcon },
+  { href: "/withdrawals", label: "Withdrawals", Icon: WalletIcon },
+  { href: "/reports", label: "Reports", Icon: FlagIcon },
+  { href: "/users", label: "Users", Icon: UsersIcon },
+  { href: "/videos", label: "Videos", Icon: VideoIcon },
 ];
+
+const TITLES: Record<string, string> = {
+  "/": "Dashboard",
+  "/withdrawals": "Withdrawals",
+  "/reports": "Reports",
+  "/users": "Users",
+  "/videos": "Videos",
+};
 
 export default function AdminShell({ children }: { children: ReactNode }) {
   const { loading, user, profile, isAdmin, logout } = useAuth();
@@ -24,7 +42,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-lav-100 text-slate-500">
         Loading…
       </div>
     );
@@ -34,10 +52,12 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   if (!isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow">
-          <div className="text-4xl">🔒</div>
-          <h1 className="mt-3 text-xl font-bold text-navy-900">
+      <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4">
+        <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-card ring-1 ring-violet-100">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-glow">
+            <LockIcon className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 text-xl font-bold text-navy-900">
             Not authorized
           </h1>
           <p className="mt-2 text-sm text-slate-600">
@@ -49,7 +69,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               await logout();
               router.replace("/login");
             }}
-            className="mt-5 rounded-lg bg-navy-800 px-5 py-2.5 font-semibold text-white hover:bg-navy-700"
+            className="mt-5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-5 py-2.5 font-semibold text-white shadow-glow hover:opacity-95"
           >
             Sign out
           </button>
@@ -61,31 +81,45 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const adminName =
     profile?.displayName ||
     (profile?.username ? `@${profile.username}` : "Admin");
+  const adminInitial = (adminName.replace("@", "").charAt(0) || "A").toUpperCase();
+  const title =
+    TITLES[pathname] ??
+    NAV.find((n) => n.href !== "/" && pathname.startsWith(n.href))?.label ??
+    "Dashboard";
+
+  const signOut = async () => {
+    await logout();
+    router.replace("/login");
+  };
 
   return (
-    <div className="min-h-screen bg-slate-100 lg:flex">
-      {/* Sidebar (desktop) / top nav (mobile) */}
-      <aside className="bg-navy-950 text-white lg:flex lg:min-h-screen lg:w-60 lg:flex-col">
-        <div className="flex items-center justify-between px-4 py-4 lg:px-5">
-          <div>
-            <div className="text-lg font-extrabold tracking-tight">
-              VibeShort
+    <div className="min-h-screen bg-lav-100 lg:flex lg:gap-5 lg:p-5">
+      {/* Sidebar: floating white card on desktop, top card on mobile */}
+      <aside className="m-3 mb-0 flex flex-col rounded-3xl bg-white shadow-card ring-1 ring-violet-100 lg:sticky lg:top-5 lg:m-0 lg:h-[calc(100vh-2.5rem)] lg:w-64 lg:shrink-0">
+        <div className="flex items-center justify-between px-5 pt-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
+              <PlayIcon className="h-5 w-5" />
             </div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-brand-500">
-              Admin Panel
+            <div>
+              <div className="text-lg font-extrabold leading-tight tracking-tight text-navy-900">
+                VibeShort
+              </div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                Admin Panel
+              </div>
             </div>
           </div>
           <button
-            onClick={async () => {
-              await logout();
-              router.replace("/login");
-            }}
-            className="rounded-md bg-white/10 px-3 py-1.5 text-sm font-medium hover:bg-white/20 lg:hidden"
+            onClick={signOut}
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-500 hover:bg-lav-100 hover:text-violet-700 lg:hidden"
           >
+            <LogoutIcon className="h-4 w-4" />
             Logout
           </button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+
+        <nav className="flex gap-1.5 overflow-x-auto px-4 py-4 lg:flex-col lg:overflow-visible">
           {NAV.map((item) => {
             const active =
               item.href === "/"
@@ -95,37 +129,67 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold ${
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                   active
-                    ? "bg-brand-600 text-white"
-                    : "text-slate-200 hover:bg-white/10"
+                    ? "bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-glow"
+                    : "text-slate-500 hover:bg-lav-100 hover:text-navy-900"
                 }`}
               >
-                <span aria-hidden>{item.icon}</span>
+                <item.Icon className="h-[18px] w-[18px]" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <div className="mt-auto hidden px-5 py-4 lg:block">
-          <div className="text-sm font-semibold">{adminName}</div>
-          <div className="truncate text-xs text-slate-300">
-            {profile?.email}
+
+        <div className="mt-auto hidden border-t border-violet-100 px-5 py-4 lg:block">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-purple-500 text-sm font-bold text-white">
+              {adminInitial}
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold text-navy-900">
+                {adminName}
+              </div>
+              <div className="truncate text-xs text-slate-400">
+                {profile?.email}
+              </div>
+            </div>
           </div>
           <button
-            onClick={async () => {
-              await logout();
-              router.replace("/login");
-            }}
-            className="mt-3 w-full rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold hover:bg-white/20"
+            onClick={signOut}
+            className="mt-3 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-lav-100 hover:text-violet-700"
           >
+            <LogoutIcon className="h-[18px] w-[18px]" />
             Logout
           </button>
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-8">
-        {children}
-      </main>
+
+      {/* Content column */}
+      <div className="min-w-0 flex-1 px-3 pb-6 lg:px-0 lg:pb-0">
+        {/* Top bar */}
+        <header className="mt-3 flex items-center justify-between gap-3 rounded-3xl bg-white/80 px-5 py-3.5 shadow-soft ring-1 ring-violet-100 backdrop-blur lg:mt-0">
+          <h1 className="text-lg font-extrabold tracking-tight text-navy-900 sm:text-xl">
+            {title}
+          </h1>
+          <div className="flex items-center gap-2.5">
+            <span className="hidden text-right sm:block">
+              <span className="block text-sm font-bold leading-tight text-navy-900">
+                {adminName}
+              </span>
+              <span className="block text-xs leading-tight text-slate-400">
+                Administrator
+              </span>
+            </span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-purple-500 text-sm font-bold text-white">
+              {adminInitial}
+            </span>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-6xl pt-5">{children}</main>
+      </div>
     </div>
   );
 }

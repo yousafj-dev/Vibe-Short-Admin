@@ -8,21 +8,47 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          '"Segoe UI"',
+          "Roboto",
+          "sans-serif",
+        ],
+      },
       colors: {
+        // Deep violet-navy ink used for headings and strong text
+        // (QERZA-style palette: near-black plum, not blue).
         navy: {
-          50: "#eef4fb",
-          100: "#d9e6f5",
-          600: "#1550a0",
-          700: "#0f3d7d",
-          800: "#0c2d5e",
-          900: "#0a2247",
-          950: "#061733",
+          50: "#f3efff",
+          100: "#e6defc",
+          600: "#7c3aed",
+          700: "#3b2a63",
+          800: "#241547",
+          900: "#17112b",
+          950: "#100a20",
         },
+        // Primary accent family — violet (was green in the first
+        // version of the panel; the class name is kept so existing
+        // components pick up the new palette automatically).
         brand: {
-          500: "#16a34a",
-          600: "#15803d",
-          700: "#166534",
+          500: "#8b5cf6",
+          600: "#7c3aed",
+          700: "#6d28d9",
         },
+        lav: {
+          50: "#f7f3ff",
+          100: "#efeafd",
+          200: "#e2d7fb",
+        },
+      },
+      boxShadow: {
+        card: "0 12px 32px -12px rgba(76, 29, 149, 0.16), 0 2px 8px rgba(76, 29, 149, 0.05)",
+        soft: "0 6px 20px -8px rgba(76, 29, 149, 0.14)",
+        glow: "0 10px 24px -8px rgba(124, 58, 237, 0.55)",
       },
     },
   },

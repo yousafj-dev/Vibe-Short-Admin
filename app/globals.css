@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+}
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  background-color: #efeafd;
+  color: #17112b;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #ddd0fc;
 }

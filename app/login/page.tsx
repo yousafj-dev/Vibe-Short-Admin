@@ -6,6 +6,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import { checkAdminUser } from "@/lib/admin";
 import { useAuth } from "@/components/AuthProvider";
+import { PlayIcon } from "@/components/icons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -95,18 +96,25 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-navy-950 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl"
+        className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-card ring-1 ring-violet-100"
       >
-        <div className="text-2xl font-extrabold tracking-tight text-navy-900">
-          VibeShort
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
+            <PlayIcon className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold leading-tight tracking-tight text-navy-900">
+              VibeShort
+            </div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-violet-500">
+              Admin Panel
+            </div>
+          </div>
         </div>
-        <div className="text-xs font-bold uppercase tracking-wider text-brand-600">
-          Admin Panel
-        </div>
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-slate-600">
           Sign in with the admin account of the VibeShort app.
         </p>
         <label className="mt-5 block">
@@ -116,7 +124,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-navy-600"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
             placeholder="admin email"
           />
         </label>
@@ -127,12 +135,12 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-navy-600"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
             placeholder="••••••••"
           />
         </label>
         {error && (
-          <div className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-red-700">
+          <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-red-700 ring-1 ring-red-100">
             <p className="text-sm font-medium">{error}</p>
             {errorDetail && (
               <p className="mt-1 break-words text-xs font-normal text-red-600">
@@ -144,7 +152,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 w-full rounded-lg bg-navy-800 py-3 font-bold text-white hover:bg-navy-700 disabled:opacity-50"
+          className="mt-6 w-full rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 py-3 font-bold text-white shadow-glow transition hover:opacity-95 disabled:opacity-50"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
