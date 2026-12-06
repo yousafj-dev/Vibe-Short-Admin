@@ -1,0 +1,259 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  collection,
+  query,
+  limit,
+  getDocs,
+  getDoc,
+  doc,
+} from "firebase/firestore";
+import { getFirebase, COLLECTIONS } from "@/lib/firebase";
+import { resolveReport, removeVideo } from "@/lib/admin";
+import { formatDate, toDate } from "@/lib/format";
+import { useAuth } from "@/components/AuthProvider";
+import ConfirmDialog from "@/components/ConfirmDialog";
+
+interface Report {
+  id: string;
+  reporterId: string;
+  targetType: string;
+  targetId: string;
+  targetOwnerId: string;
+  reason: string;
+  status: string;
+  resolution: string;
+  createdAt: unknown;
+  targetLabel: string;
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  open: "bg-red-100 text-red-700",
+  resolved: "bg-green-100 text-green-800",
+  dismissed: "bg-slate-200 text-slate-600",
+};
+
+export default function ReportsPage() {
+  const { profile } = useAuth();
+  const [rows, setRows] = useState<Report[] | null>(null);
+  const [error, setError] = useState("");
+  const [resolveTarget, setResolveTarget] = useState<{
+    report: Report;
+    dismiss: boolean;
+  } | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<Report | null>(null);
+  const [doneMsg, setDoneMsg] = useState("");
+
+  const load = useCallback(async () => {
+    const { db } = getFirebase();
+    const snap = await getDocs(
+      query(collection(db, COLLECTIONS.reports), limit(300)),
+    );
+    const list: Report[] = await Promise.all(
+      snap.docs.map(async (d) => {
+        const data = d.data();
+        const targetType = (data.target_type as string) ?? "";
+        const targetId = (data.target_id as string) ?? "";
+        let targetLabel = targetId;
+        try {
+          if (targetType === "video") {
+            const v = await getDoc(doc(db, COLLECTIONS.videos, targetId));
+            if (v.exists()) {
+              targetLabel =
+                (v.data().caption as string) || "(video with no caption)";
+            }
+          } else if (targetType === "user") {
+            const u = await getDoc(doc(db, COLLECTIONS.users, targetId));
+            if (u.exists()) {
+              const ud = u.data();
+              targetLabel =
+                (ud.displayName as string) ||
+                (ud.username ? `@${ud.username}` : "") ||
+                targetId;
+            }
+          }
+        } catch {
+          /* keep the id as the label */
+        }
+        return {
+          id: d.id,
+          reporterId: (data.reporter_id as string) ?? "",
+          targetType,
+          targetId,
+          targetOwnerId: (data.target_owner_id as string) ?? "",
+          reason: (data.reason as string) ?? "",
+          status: (data.status as string) ?? "open",
+          resolution: (data.resolution as string) ?? "",
+          createdAt: data.created_at,
+          targetLabel,
+        };
+      }),
+    );
+    // Open first, then newest — same as the app.
+    list.sort((a, b) => {
+      const ao = a.status === "open";
+      const bo = b.status === "open";
+      if (ao !== bo) return ao ? -1 : 1;
+      return (toDate(b.createdAt)?.getTime() ?? 0) - (toDate(a.createdAt)?.getTime() ?? 0);
+    });
+    setRows(list);
+  }, []);
+
+  useEffect(() => {
+    load().catch((e) =>
+      setError(e instanceof Error ? e.message : "Could not load reports."),
+    );
+  }, [load]);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-extrabold text-navy-900">Reports</h1>
+      <p className="mt-1 text-sm text-slate-600">
+        Reports sent from inside the app. Resolving or dismissing records your
+        decision; removing a video takes it out of every feed and resolves
+        its open reports.
+      </p>
+      {doneMsg && (
+        <p className="mt-4 rounded-lg bg-green-50 px-4 py-3 font-medium text-green-800">
+          {doneMsg}
+        </p>
+      )}
+      {error && (
+        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 font-medium text-red-700">
+          {error}
+        </p>
+      )}
+      {rows && rows.length === 0 && (
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+          No reports yet.
+        </div>
+      )}
+      <div className="mt-5 space-y-3">
+        {rows?.map((r) => (
+          <div
+            key={r.id}
+            className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="rounded bg-navy-50 px-2 py-0.5 text-xs font-bold uppercase text-navy-800">
+                    {r.targetType || "item"}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[r.status] ?? "bg-slate-100 text-slate-600"}`}
+                  >
+                    {r.status}
+                  </span>
+                </div>
+                <div className="mt-2 truncate font-bold text-navy-900">
+                  {r.targetLabel}
+                </div>
+                <div className="text-xs text-slate-400">
+                  Target id: {r.targetId} · Owner: {r.targetOwnerId || "—"} ·
+                  Reporter: {r.reporterId}
+                </div>
+                <div className="mt-2 text-sm text-slate-700">
+                  Reason: <span className="font-medium">{r.reason || "—"}</span>
+                </div>
+                {r.resolution && (
+                  <div className="text-sm text-slate-500">
+                    Decision: {r.resolution}
+                  </div>
+                )}
+                <div className="mt-1 text-xs text-slate-400">
+                  Reported {formatDate(r.createdAt)}
+                </div>
+              </div>
+              {r.status === "open" && (
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  {r.targetType === "video" && (
+                    <button
+                      onClick={() => setRemoveTarget(r)}
+                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
+                    >
+                      Remove video
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setResolveTarget({ report: r, dismiss: false })}
+                    className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500"
+                  >
+                    Resolve
+                  </button>
+                  <button
+                    onClick={() => setResolveTarget({ report: r, dismiss: true })}
+                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <ConfirmDialog
+        open={!!resolveTarget}
+        title={resolveTarget?.dismiss ? "Dismiss report" : "Resolve report"}
+        body={
+          resolveTarget && (
+            <>
+              {resolveTarget.dismiss
+                ? "Dismiss this report as not a problem? The reported content stays as it is."
+                : "Mark this report resolved? Use this when you have reviewed the content and taken any needed action."}
+            </>
+          )
+        }
+        confirmLabel={resolveTarget?.dismiss ? "Dismiss" : "Resolve"}
+        danger={resolveTarget?.dismiss}
+        inputLabel="Decision note"
+        inputPlaceholder="Short note for the audit trail"
+        onCancel={() => setResolveTarget(null)}
+        onConfirm={async (reason) => {
+          if (!profile || !resolveTarget) return;
+          const { db } = getFirebase();
+          await resolveReport(
+            db,
+            profile.uid,
+            resolveTarget.report.id,
+            resolveTarget.dismiss,
+            reason,
+          );
+          setResolveTarget(null);
+          setDoneMsg("Report updated.");
+          await load();
+        }}
+      />
+      <ConfirmDialog
+        open={!!removeTarget}
+        title="Remove this video"
+        body={
+          removeTarget && (
+            <>
+              Remove <strong>{removeTarget.targetLabel}</strong> from the
+              app? It disappears from every feed, and all open reports about
+              it are resolved. This is the app&apos;s own moderation action.
+            </>
+          )
+        }
+        confirmLabel="Remove video"
+        danger
+        inputLabel="Reason"
+        inputPlaceholder="Why is this video being removed?"
+        inputRequired
+        onCancel={() => setRemoveTarget(null)}
+        onConfirm={async (reason) => {
+          if (!profile || !removeTarget) return;
+          const { db } = getFirebase();
+          await removeVideo(db, profile.uid, removeTarget.targetId, reason);
+          setRemoveTarget(null);
+          setDoneMsg("Video removed and its reports resolved.");
+          await load();
+        }}
+      />
+    </div>
+  );
+}
