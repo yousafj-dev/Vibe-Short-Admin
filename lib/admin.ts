@@ -46,6 +46,38 @@ export async function isAdminUser(
   return (snap.data().role ?? "user") === "admin";
 }
 
+export type AdminCheck =
+  | { ok: true }
+  | { ok: false; reason: "missing" }
+  | { ok: false; reason: "not-admin"; role: string }
+  | { ok: false; reason: "error"; errorCode: string; errorMessage: string };
+
+/** Diagnostic version of isAdminUser: the exact same rule
+ * (vibeshort_users/{uid}.role == 'admin'), but reports WHY the
+ * check failed — profile doc missing, wrong role, or the
+ * Firestore read itself erroring — so the login screen can show
+ * the real cause instead of a generic failure. */
+export async function checkAdminUser(
+  db: Firestore,
+  uid: string,
+): Promise<AdminCheck> {
+  try {
+    const snap = await getDoc(doc(db, COLLECTIONS.users, uid));
+    if (!snap.exists()) return { ok: false, reason: "missing" };
+    const role = (snap.data().role as string) ?? "user";
+    if (role !== "admin") return { ok: false, reason: "not-admin", role };
+    return { ok: true };
+  } catch (err) {
+    const e = err as { code?: string; message?: string };
+    return {
+      ok: false,
+      reason: "error",
+      errorCode: e?.code ?? "unknown",
+      errorMessage: e?.message ?? String(err),
+    };
+  }
+}
+
 async function writeAudit(
   db: Firestore,
   adminId: string,

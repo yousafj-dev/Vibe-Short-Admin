@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
-import { isAdminUser } from "@/lib/admin";
+import { checkAdminUser } from "@/lib/admin";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function LoginPage() {
@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [errorDetail, setErrorDetail] = useState("");
 
   useEffect(() => {
     if (!loading && user && isAdmin) router.replace("/");
@@ -23,26 +24,71 @@ export default function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setErrorDetail("");
     try {
       const { auth, db } = getFirebase();
-      const cred = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password,
-      );
-      // Same rule as the app: vibeshort_users/{uid}.role == 'admin'.
-      const ok = await isAdminUser(db, cred.user.uid);
-      if (!ok) {
-        const { signOut } = await import("firebase/auth");
-        await signOut(auth);
+
+      // Step 1: Firebase Auth sign-in. On failure, show the real
+      // Firebase error code/message under the friendly line so
+      // the actual cause is visible (wrong password, disabled
+      // account, network, too many attempts, …).
+      let cred;
+      try {
+        cred = await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password,
+        );
+      } catch (err) {
+        const fe = err as { code?: string; message?: string };
         setError(
-          "This account does not have admin access. Sign in with the VibeShort admin account.",
+          "Sign-in failed. Check the email and password and try again.",
+        );
+        setErrorDetail(
+          `${fe?.code ?? "unknown error"} — ${fe?.message ?? String(err)}`,
         );
         return;
       }
+
+      // Step 2: admin check — same rule as the app:
+      // vibeshort_users/{uid}.role == 'admin'. Sign-in may have
+      // succeeded while this check fails (doc missing, wrong
+      // role, or a Firestore permission error); say so plainly
+      // and include the uid / Firestore error.
+      const uid = cred.user.uid;
+      const check = await checkAdminUser(db, uid);
+      if (!check.ok) {
+        const { signOut } = await import("firebase/auth");
+        await signOut(auth);
+        if (check.reason === "error") {
+          setError(
+            "Sign-in worked, but the admin check failed while reading your profile.",
+          );
+          setErrorDetail(
+            `uid: ${uid} · ${check.errorCode} — ${check.errorMessage}`,
+          );
+        } else if (check.reason === "missing") {
+          setError(
+            "Sign-in worked, but the admin check failed: no profile was found for this account.",
+          );
+          setErrorDetail(
+            `uid: ${uid} · no vibeshort_users document for this uid`,
+          );
+        } else {
+          setError(
+            "Sign-in worked, but this account does not have admin access. Sign in with the VibeShort admin account.",
+          );
+          setErrorDetail(`uid: ${uid} · role is "${check.role}", not "admin"`);
+        }
+        return;
+      }
       router.replace("/");
-    } catch {
-      setError("Sign-in failed. Check the email and password and try again.");
+    } catch (err) {
+      const fe = err as { code?: string; message?: string };
+      setError("Something went wrong while signing in. Please try again.");
+      setErrorDetail(
+        `${fe?.code ?? "unknown error"} — ${fe?.message ?? String(err)}`,
+      );
     } finally {
       setBusy(false);
     }
@@ -86,9 +132,14 @@ export default function LoginPage() {
           />
         </label>
         {error && (
-          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
-            {error}
-          </p>
+          <div className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-red-700">
+            <p className="text-sm font-medium">{error}</p>
+            {errorDetail && (
+              <p className="mt-1 break-words text-xs font-normal text-red-600">
+                {errorDetail}
+              </p>
+            )}
+          </div>
         )}
         <button
           type="submit"
