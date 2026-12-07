@@ -15,6 +15,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Dark mode (day/night): deep plum surfaces, violet accent kept. */
+.dark body {
+  background-color: #100a20;
+  color: #ece7f8;
+}
+
+.dark ::selection {
+  background-color: #4c1d95;
+}
+
 ::selection {
   background-color: #ddd0fc;
 }
