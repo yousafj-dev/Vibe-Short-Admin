@@ -112,6 +112,24 @@ export default function WithdrawalsPage() {
     [rows],
   );
 
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+
+  const filtered = useMemo(() => {
+    if (!rows) return [];
+    return statusFilter === "all"
+      ? rows
+      : rows.filter((r) => r.status === statusFilter);
+  }, [rows, statusFilter]);
+
+  const PAGE_SIZE = 20;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const paged = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
     <div>
       <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -130,15 +148,50 @@ export default function WithdrawalsPage() {
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
           No withdrawal requests yet.
         </div>
       )}
+      {rows && rows.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["all", "All"],
+              ["pending_review", "Pending review"],
+              ["paid", "Paid"],
+              ["rejected", "Rejected"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => {
+                setStatusFilter(value);
+                setPage(1);
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-bold transition ${
+                statusFilter === value
+                  ? "bg-gradient-to-r from-[#853beb] to-[#a66bff] text-white shadow-glow"
+                  : "bg-white text-slate-500 ring-1 ring-violet-100 hover:text-navy-900 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600 dark:hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="ml-auto text-sm font-medium text-slate-400 dark:text-slate-500">
+            {filtered.length} of {rows.length} requests
+          </span>
+        </div>
+      )}
+      {rows && filtered.length === 0 && (
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
+          No requests with this status.
+        </div>
+      )}
       <div className="mt-5 space-y-3">
-        {rows?.map((r) => (
+        {paged.map((r) => (
           <div
             key={r.id}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
+            className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -205,6 +258,30 @@ export default function WithdrawalsPage() {
           </div>
         ))}
       </div>
+
+      {pageCount > 1 && (
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-white px-5 py-3 text-sm shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
+          <span className="font-medium text-slate-500 dark:text-slate-400">
+            Page {safePage} of {pageCount} · {filtered.length} requests
+          </span>
+          <div className="flex gap-2">
+            <button
+              disabled={safePage <= 1}
+              onClick={() => setPage(safePage - 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              ← Prev
+            </button>
+            <button
+              disabled={safePage >= pageCount}
+              onClick={() => setPage(safePage + 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!approveTarget}

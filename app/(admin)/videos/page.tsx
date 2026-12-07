@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   collection,
@@ -14,6 +14,7 @@ import { formatDate, toDate } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import VideoThumb from "@/components/VideoThumb";
+import UserAvatar from "@/components/UserAvatar";
 
 interface Video {
   id: string;
@@ -32,16 +33,26 @@ interface Video {
 export default function VideosPage() {
   const { profile } = useAuth();
   const [rows, setRows] = useState<Video[] | null>(null);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [removeTarget, setRemoveTarget] = useState<Video | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Video | null>(null);
   const [doneMsg, setDoneMsg] = useState("");
 
   const load = useCallback(async () => {
     const { db } = getFirebase();
-    const snap = await getDocs(
-      query(collection(db, COLLECTIONS.videos), limit(300)),
-    );
+    const [snap, userSnap] = await Promise.all([
+      getDocs(query(collection(db, COLLECTIONS.videos), limit(300))),
+      getDocs(query(collection(db, COLLECTIONS.users), limit(300))),
+    ]);
+    const photo = new Map<string, string>();
+    userSnap.docs.forEach((d) => {
+      const p = d.data().photoUrl;
+      if (typeof p === "string" && p) photo.set(d.id, p);
+    });
+    setAvatars(Object.fromEntries(photo));
     const list: Video[] = snap.docs.map((d) => {
       const data = d.data();
       return {
@@ -72,6 +83,26 @@ export default function VideosPage() {
     );
   }, [load]);
 
+  const filtered = useMemo(() => {
+    if (!rows) return [];
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (v) =>
+        v.caption.toLowerCase().includes(q) ||
+        v.username.toLowerCase().includes(q) ||
+        v.id.toLowerCase().includes(q),
+    );
+  }, [rows, search]);
+
+  const PAGE_SIZE = 25;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const paged = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
     <div>
       <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -79,6 +110,20 @@ export default function VideosPage() {
         feed but the record stays). “Delete” erases the video document
         completely and cannot be undone.
       </p>
+      <input
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(1);
+        }}
+        placeholder="Search by caption, username or video id…"
+        className="mt-5 w-full max-w-md rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-navy-900 shadow-soft outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-night-600 dark:bg-night-700 dark:text-white"
+      />
+      {rows && filtered.length === 0 && (
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
+          No videos match.
+        </div>
+      )}
       {doneMsg && (
         <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100 dark:bg-green-900/30 dark:text-green-300 dark:ring-green-900/50">
           {doneMsg}
@@ -90,15 +135,15 @@ export default function VideosPage() {
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
           No videos yet.
         </div>
       )}
       <div className="mt-5 space-y-3">
-        {rows?.map((v) => (
+        {paged.map((v) => (
           <div
             key={v.id}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
+            className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <VideoThumb src={v.thumbnailUrl} className="h-14 w-20" />
@@ -113,8 +158,13 @@ export default function VideosPage() {
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-slate-500 dark:text-slate-400">
-                  by{" "}
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                  <UserAvatar
+                    photoUrl={avatars[v.uid]}
+                    name={v.username}
+                    className="h-6 w-6 text-[10px]"
+                  />
+                  <span>by</span>
                   {v.uid ? (
                     <Link
                       href={`/users/${v.uid}`}
@@ -124,10 +174,12 @@ export default function VideosPage() {
                     </Link>
                   ) : (
                     `@${v.username}`
-                  )}{" "}
-                  · {v.views.toLocaleString()} views ·{" "}
-                  {v.likes.toLocaleString()} likes ·{" "}
-                  {v.commentCount.toLocaleString()} comments
+                  )}
+                  <span>
+                    · {v.views.toLocaleString()} views ·{" "}
+                    {v.likes.toLocaleString()} likes ·{" "}
+                    {v.commentCount.toLocaleString()} comments
+                  </span>
                 </div>
                 <div className="text-xs text-slate-400 dark:text-slate-500">
                   Uploaded {formatDate(v.createdAt)} · {v.id}
@@ -163,6 +215,30 @@ export default function VideosPage() {
           </div>
         ))}
       </div>
+
+      {pageCount > 1 && (
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-white px-5 py-3 text-sm shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
+          <span className="font-medium text-slate-500 dark:text-slate-400">
+            Page {safePage} of {pageCount} · {filtered.length} videos
+          </span>
+          <div className="flex gap-2">
+            <button
+              disabled={safePage <= 1}
+              onClick={() => setPage(safePage - 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              ← Prev
+            </button>
+            <button
+              disabled={safePage >= pageCount}
+              onClick={() => setPage(safePage + 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!removeTarget}

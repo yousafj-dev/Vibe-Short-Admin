@@ -34,6 +34,8 @@ export default function UsersPage() {
   const [rows, setRows] = useState<AppUser[] | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"newest" | "name" | "coins">("newest");
+  const [page, setPage] = useState(1);
   const [suspendTarget, setSuspendTarget] = useState<AppUser | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<AppUser | null>(null);
   const [doneMsg, setDoneMsg] = useState("");
@@ -84,15 +86,42 @@ export default function UsersPage() {
   const filtered = useMemo(() => {
     if (!rows) return [];
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
-      (u) =>
-        u.displayName.toLowerCase().includes(q) ||
-        u.username.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        u.uid.toLowerCase().includes(q),
-    );
-  }, [rows, search]);
+    const list = q
+      ? rows.filter(
+          (u) =>
+            u.displayName.toLowerCase().includes(q) ||
+            u.username.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            u.uid.toLowerCase().includes(q),
+        )
+      : [...rows];
+    switch (sort) {
+      case "name":
+        return list.sort((a, b) =>
+          (a.displayName || a.username).localeCompare(
+            b.displayName || b.username,
+          ),
+        );
+      case "coins":
+        return list.sort(
+          (a, b) => b.availablePkr + b.pendingPkr - (a.availablePkr + a.pendingPkr),
+        );
+      default:
+        return list.sort(
+          (a, b) =>
+            (toDate(b.createdAt)?.getTime() ?? 0) -
+            (toDate(a.createdAt)?.getTime() ?? 0),
+        );
+    }
+  }, [rows, search, sort]);
+
+  const PAGE_SIZE = 20;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const paged = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div>
@@ -111,23 +140,43 @@ export default function UsersPage() {
           {error}
         </p>
       )}
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search by name, username, email or uid…"
-        className="mt-5 w-full max-w-md rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-navy-900 shadow-soft outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-800 dark:text-white"
-      />
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <input
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Search by name, username, email or uid…"
+          className="w-full max-w-md flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-navy-900 shadow-soft outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-night-600 dark:bg-night-700 dark:text-white"
+        />
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Sort by
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as "newest" | "name" | "coins");
+              setPage(1);
+            }}
+            className="rounded-lg bg-white px-2.5 py-2.5 text-sm font-semibold text-navy-900 shadow-soft ring-1 ring-violet-200 outline-none dark:bg-night-700 dark:text-white dark:ring-night-600"
+          >
+            <option value="newest">Newest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="coins">Most coins</option>
+          </select>
+        </label>
+      </div>
       {rows && filtered.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
           No users match.
         </div>
       )}
       <div className="mt-5 space-y-3">
-        {filtered.map((u) => (
+        {paged.map((u) => (
           <div
             key={u.uid}
             onClick={() => router.push(`/users/${u.uid}`)}
-            className="cursor-pointer rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-navy-800 dark:ring-violet-900/50 dark:hover:ring-violet-600"
+            className="cursor-pointer rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-night-700 dark:ring-night-600 dark:hover:ring-violet-600"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -201,6 +250,30 @@ export default function UsersPage() {
           </div>
         ))}
       </div>
+
+      {pageCount > 1 && (
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-white px-5 py-3 text-sm shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
+          <span className="font-medium text-slate-500 dark:text-slate-400">
+            Page {safePage} of {pageCount} · {filtered.length} users
+          </span>
+          <div className="flex gap-2">
+            <button
+              disabled={safePage <= 1}
+              onClick={() => setPage(safePage - 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              ← Prev
+            </button>
+            <button
+              disabled={safePage >= pageCount}
+              onClick={() => setPage(safePage + 1)}
+              className="rounded-lg bg-lav-100 px-3 py-1.5 font-bold text-navy-900 disabled:opacity-40 dark:bg-night-600 dark:text-white"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!suspendTarget}
