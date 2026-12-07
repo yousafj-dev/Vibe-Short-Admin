@@ -69,12 +69,18 @@ const TITLES: Record<string, string> = {
 };
 
 function NotificationBell() {
-  const { unreadCount } = useNotifications();
+  const { unreadCount, markAllRead } = useNotifications();
   const router = useRouter();
   return (
     <button
       type="button"
-      onClick={() => router.push("/notifications")}
+      onClick={() => {
+        // Tapping the bell means viewing the notifications — clear
+        // the dot immediately; the notifications page marks read
+        // again once its list has loaded (same idempotent call).
+        markAllRead();
+        router.push("/notifications");
+      }}
       aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
       className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lav-100 text-slate-500 transition hover:bg-violet-100 hover:text-violet-700 dark:bg-night-600 dark:text-slate-300 dark:hover:bg-night-700 dark:hover:text-white"
     >

@@ -3,10 +3,12 @@
 // things the admin needs to act on: new users, new videos, new
 // withdrawal requests and new reports. "Unread" means created
 // after the admin's last-seen timestamp, stored per admin uid in
-// localStorage; "Mark all read" updates it. Data is polled on
-// mount, every 60 s and whenever the tab regains focus. Queries
-// are bounded (latest 20 per kind) and use no composite indexes:
-// status filters have no orderBy (sorted client-side).
+// localStorage. Viewing the notifications page (or tapping the
+// bell) updates lastSeen automatically; "Mark all read" does the
+// same on demand. Data is polled on mount, every 60 s and
+// whenever the tab regains focus. Queries are bounded (latest 20
+// per kind) and use no composite indexes: status filters have no
+// orderBy (sorted client-side).
 
 "use client";
 

@@ -1,12 +1,16 @@
 // Notifications — every new user, video, withdrawal request and
 // open report, newest first. Clicking an item goes to the page
-// where it can be acted on. "Mark all read" clears the unread
-// badge (stored per admin in localStorage).
+// where it can be acted on. Viewing this page marks everything
+// currently shown as read automatically (the bell dot and the
+// sidebar badge clear); "Mark all read" does the same on demand.
+// Unread = created after the last-seen timestamp, stored per
+// admin in localStorage — a new item reappears as unread only
+// when it arrives after that timestamp.
 
 "use client";
 
 import Link from "next/link";
-import { type ComponentType } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
 import { useNotifications, type NotifKind } from "@/components/NotificationsContext";
 import { formatRelative } from "@/lib/format";
 import {
@@ -46,6 +50,19 @@ const KIND_META: Record<
 export default function NotificationsPage() {
   const { items, unreadCount, loading, isUnread, markAllRead, refresh } =
     useNotifications();
+
+  // Auto-mark as read once per view, after the list has loaded —
+  // so the bell dot and sidebar badge clear as soon as the admin
+  // has seen the notifications. Guarded by a ref so the 60 s poll
+  // (which keeps `loading` false) never re-triggers it: a new item
+  // arriving while this page is open stays unread until the next view.
+  const markedRef = useRef(false);
+  useEffect(() => {
+    if (!loading && !markedRef.current) {
+      markedRef.current = true;
+      markAllRead();
+    }
+  }, [loading, markAllRead]);
 
   return (
     <div>

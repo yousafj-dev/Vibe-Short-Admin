@@ -8,7 +8,6 @@ import {
   getDoc,
   getDocs,
   limit,
-  orderBy,
   query,
   type DocumentData,
 } from "firebase/firestore";
@@ -51,11 +50,11 @@ export default function CommentsPage() {
     try {
       const { db } = getFirebase();
       const snap = await getDocs(
-        query(
-          collectionGroup(db, "comments"),
-          orderBy("createdAt", "desc"),
-          limit(PAGE_SIZE),
-        ),
+        // NOTE: no orderBy here — a collectionGroup query with
+        // orderBy needs a composite collection-group index that
+        // does not exist in this project. Fetch unordered and
+        // sort client-side below instead.
+        query(collectionGroup(db, "comments"), limit(PAGE_SIZE)),
       );
       // Resolve each comment's parent video for its caption/thumbnail.
       const videoIds = [...new Set(snap.docs.map((d) => d.ref.parent.parent?.id).filter(Boolean) as string[])];
@@ -71,26 +70,34 @@ export default function CommentsPage() {
         }),
       );
       setRows(
-        snap.docs.map((d) => {
-          const data: DocumentData = d.data();
-          const videoId = d.ref.parent.parent?.id ?? "";
-          const video = captions.get(videoId);
-          const raw = data.createdAt;
-          const createdAt =
-            raw && typeof raw.toDate === "function"
-              ? raw.toDate()
-              : new Date(0);
-          return {
-            id: d.id,
-            videoId,
-            videoCaption: video?.caption ?? "",
-            videoThumb: video?.thumbnailUrl ?? null,
-            uid: (data.uid as string) ?? "",
-            username: (data.username as string) ?? "user",
-            text: (data.text as string) ?? "",
-            createdAt,
-          };
-        }),
+        snap.docs
+          .map((d) => {
+            const data: DocumentData = d.data();
+            const videoId = d.ref.parent.parent?.id ?? "";
+            const video = captions.get(videoId);
+            const raw = data.createdAt;
+            const createdAt =
+              raw && typeof raw.toDate === "function"
+                ? raw.toDate()
+                : raw instanceof Date
+                  ? raw
+                  : typeof raw === "number"
+                    ? new Date(raw)
+                    : new Date(0);
+            return {
+              id: d.id,
+              videoId,
+              videoCaption: video?.caption ?? "",
+              videoThumb: video?.thumbnailUrl ?? null,
+              uid: (data.uid as string) ?? "",
+              username: (data.username as string) ?? "user",
+              text: (data.text as string) ?? "",
+              createdAt,
+            };
+          })
+          // Client-side newest-first sort (see the query note above).
+          // Comments without a date fall back to epoch, so they land last.
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
       );
     } catch (e) {
       setError(
