@@ -96,54 +96,54 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4 dark:bg-navy-950">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-card ring-1 ring-violet-100"
+        className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
             <PlayIcon className="h-6 w-6" />
           </div>
           <div>
-            <div className="text-2xl font-extrabold leading-tight tracking-tight text-navy-900">
+            <div className="text-2xl font-extrabold leading-tight tracking-tight text-navy-900 dark:text-white">
               VibeShort
             </div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-violet-500">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-violet-500 dark:text-violet-400">
               Admin Panel
             </div>
           </div>
         </div>
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
           Sign in with the admin account of the VibeShort app.
         </p>
         <label className="mt-5 block">
-          <span className="text-sm font-semibold text-slate-700">Email</span>
+          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Email</span>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-900 dark:text-white"
             placeholder="admin email"
           />
         </label>
         <label className="mt-4 block">
-          <span className="text-sm font-semibold text-slate-700">Password</span>
+          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Password</span>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-900 dark:text-white"
             placeholder="••••••••"
           />
         </label>
         {error && (
-          <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-red-700 ring-1 ring-red-100">
+          <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
             <p className="text-sm font-medium">{error}</p>
             {errorDetail && (
-              <p className="mt-1 break-words text-xs font-normal text-red-600">
+              <p className="mt-1 break-words text-xs font-normal text-red-600 dark:text-red-400">
                 {errorDetail}
               </p>
             )}
