@@ -10,15 +10,15 @@ html {
 body {
   font-family: var(--font-inter), Inter, system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
-  background-color: #efeafd;
-  color: #17112b;
+  background-color: #f7f5ff;
+  color: #17152a;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Dark mode (day/night): deep plum surfaces, violet accent kept. */
+/* Dark mode (day/night): PDF tokens — bg #10101A, text #F5F2FF. */
 .dark body {
-  background-color: #100a20;
-  color: #ece7f8;
+  background-color: #10101a;
+  color: #f5f2ff;
 }
 
 .dark ::selection {

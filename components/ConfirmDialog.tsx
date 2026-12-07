@@ -53,7 +53,7 @@ export default function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/50 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
         <h2 className="text-lg font-bold text-navy-900 dark:text-white">{title}</h2>
         <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">{body}</div>
         {inputLabel && (
@@ -65,7 +65,7 @@ export default function ConfirmDialog({
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder={inputPlaceholder}
-              className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-night-600 dark:bg-night-800 dark:text-white"
             />
           </label>
         )}
@@ -74,7 +74,7 @@ export default function ConfirmDialog({
           <button
             onClick={onCancel}
             disabled={busy}
-            className="rounded-xl border border-violet-200 px-4 py-2 font-semibold text-slate-700 hover:bg-lav-100 disabled:opacity-50 dark:border-violet-900 dark:text-slate-200 dark:hover:bg-navy-700"
+            className="rounded-xl border border-violet-200 px-4 py-2 font-semibold text-slate-700 hover:bg-lav-100 disabled:opacity-50 dark:border-night-600 dark:text-slate-200 dark:hover:bg-night-600"
           >
             Cancel
           </button>
@@ -84,7 +84,7 @@ export default function ConfirmDialog({
             className={`rounded-xl px-4 py-2 font-semibold text-white disabled:opacity-50 ${
               danger
                 ? "bg-red-600 hover:bg-red-500"
-                : "bg-gradient-to-r from-violet-600 to-purple-500 shadow-glow hover:opacity-95"
+                : "bg-gradient-to-r from-[#853beb] to-[#a66bff] shadow-glow hover:opacity-95"
             }`}
           >
             {busy ? "Working…" : confirmLabel}

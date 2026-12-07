@@ -110,7 +110,7 @@ export function ThemeToggle() {
   ];
   return (
     <div
-      className="flex items-center rounded-full bg-lav-100 p-1 dark:bg-navy-700"
+      className="flex items-center rounded-full bg-lav-100 p-1 dark:bg-night-600"
       role="group"
       aria-label="Theme"
     >
@@ -125,7 +125,7 @@ export function ThemeToggle() {
             onClick={() => setMode(value)}
             className={`flex items-center gap-1 rounded-full px-2 py-1.5 text-xs font-bold transition ${
               active
-                ? "bg-white text-violet-700 shadow-sm dark:bg-navy-900 dark:text-violet-300"
+                ? "bg-white text-violet-700 shadow-sm dark:bg-night-800 dark:text-violet-300"
                 : "text-slate-500 hover:text-navy-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >

@@ -96,13 +96,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4 dark:bg-navy-950">
+    <div className="flex min-h-screen items-center justify-center bg-lav-100 px-4 dark:bg-night-900">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
+        className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#853beb] to-[#a66bff] text-white shadow-glow">
             <PlayIcon className="h-6 w-6" />
           </div>
           <div>
@@ -124,7 +124,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-900 dark:text-white"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-night-600 dark:bg-night-800 dark:text-white"
             placeholder="admin email"
           />
         </label>
@@ -135,7 +135,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-900 dark:text-white"
+            className="mt-1 w-full rounded-xl border border-violet-200 bg-lav-50 px-3 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-night-600 dark:bg-night-800 dark:text-white"
             placeholder="••••••••"
           />
         </label>
@@ -152,7 +152,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 w-full rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 py-3 font-bold text-white shadow-glow transition hover:opacity-95 disabled:opacity-50"
+          className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#853beb] to-[#a66bff] py-3 font-bold text-white shadow-glow transition hover:opacity-95 disabled:opacity-50"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>

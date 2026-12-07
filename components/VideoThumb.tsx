@@ -25,7 +25,7 @@ export default function VideoThumb({
   }
   return (
     <span
-      className={`${size} flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-purple-500 text-white`}
+      className={`${size} flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#853beb] to-[#a66bff] text-white`}
     >
       <PlayIcon className="h-4 w-4" />
     </span>

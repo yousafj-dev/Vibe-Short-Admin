@@ -21,29 +21,38 @@ export default {
         ],
       },
       colors: {
-        // Deep violet-navy ink used for headings and strong text
-        // (QERZA-style palette: near-black plum, not blue).
+        // Design tokens from the VibeShort Admin Pro redesign plan
+        // (Light: bg #F7F5FF, text #17152A, borders #EAE5F5,
+        // primary #853BEB; Dark: bg #10101A, sidebar #171725,
+        // cards #202034, primary #A66BFF, text #F5F2FF,
+        // borders #343047).
         navy: {
           50: "#f3efff",
           100: "#e6defc",
           600: "#7c3aed",
           700: "#3b2a63",
           800: "#241547",
-          900: "#17112b",
-          950: "#100a20",
+          900: "#17152a",
+          950: "#10101a",
         },
-        // Primary accent family — violet (was green in the first
-        // version of the panel; the class name is kept so existing
-        // components pick up the new palette automatically).
+        // Dark-mode surfaces (PDF tokens).
+        night: {
+          900: "#10101a",
+          800: "#171725",
+          700: "#202034",
+          600: "#343047",
+        },
+        // Primary accent family — PDF primary: #853BEB (light),
+        // #A66BFF (dark).
         brand: {
-          500: "#8b5cf6",
-          600: "#7c3aed",
+          500: "#a66bff",
+          600: "#853beb",
           700: "#6d28d9",
         },
         lav: {
           50: "#f7f3ff",
-          100: "#efeafd",
-          200: "#e2d7fb",
+          100: "#f7f5ff",
+          200: "#eae5f5",
         },
       },
       boxShadow: {
