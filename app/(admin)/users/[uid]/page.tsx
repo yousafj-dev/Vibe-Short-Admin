@@ -120,7 +120,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
+    <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
       <h2 className="text-base font-extrabold tracking-tight text-navy-900 dark:text-white">
         {title}
       </h2>
@@ -376,7 +376,7 @@ export default function UserDetailPage() {
         </p>
       )}
       {notFound && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
           No user found with this id.
         </div>
       )}
@@ -388,7 +388,7 @@ export default function UserDetailPage() {
       {user && (
         <div className="mt-4 space-y-4">
           {/* Profile */}
-          <section className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
+          <section className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:ring-night-600">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4">
                 {user.photoUrl ? (
@@ -399,7 +399,7 @@ export default function UserDetailPage() {
                     className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                   />
                 ) : (
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-2xl font-extrabold text-white">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#853beb] to-[#a66bff] text-2xl font-extrabold text-white">
                     {(displayName.replace("@", "").charAt(0) || "U").toUpperCase()}
                   </span>
                 )}
@@ -479,7 +479,7 @@ export default function UserDetailPage() {
                 ].map((b) => (
                   <div
                     key={b.label}
-                    className="rounded-2xl bg-lav-50 px-3 py-3 ring-1 ring-violet-100 dark:bg-navy-900 dark:ring-violet-900/50"
+                    className="rounded-2xl bg-lav-50 px-3 py-3 ring-1 ring-violet-100 dark:bg-night-800 dark:ring-night-600"
                   >
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {b.label}
@@ -529,7 +529,7 @@ export default function UserDetailPage() {
                     {txs.slice(0, 20).map((t) => (
                       <tr
                         key={t.id}
-                        className="border-t border-violet-50 dark:border-violet-900/40"
+                        className="border-t border-violet-50 dark:border-night-600/40"
                       >
                         <td className="py-2 pr-3 font-semibold text-navy-900 dark:text-white">
                           {t.type || "—"}
@@ -539,7 +539,7 @@ export default function UserDetailPage() {
                           {formatCoins(t.amount)} coins
                         </td>
                         <td className="py-2 pr-3">
-                          <span className="rounded-full bg-lav-100 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:bg-navy-700 dark:text-violet-300">
+                          <span className="rounded-full bg-lav-100 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:bg-night-600 dark:text-violet-300">
                             {t.status || "—"}
                           </span>
                         </td>
@@ -575,7 +575,7 @@ export default function UserDetailPage() {
                 {videos.map((v) => (
                   <div
                     key={v.id}
-                    className="flex items-start gap-3 rounded-2xl bg-lav-50 p-3 ring-1 ring-violet-100 dark:bg-navy-900 dark:ring-violet-900/50"
+                    className="flex items-start gap-3 rounded-2xl bg-lav-50 p-3 ring-1 ring-violet-100 dark:bg-night-800 dark:ring-night-600"
                   >
                     <VideoThumb
                       src={v.thumbnailUrl}
@@ -625,7 +625,7 @@ export default function UserDetailPage() {
                 {referrals.map((r) => (
                   <li
                     key={r.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-navy-900 dark:ring-violet-900/50"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-night-800 dark:ring-night-600"
                   >
                     <Link
                       href={`/users/${r.referredUserId}`}
@@ -637,7 +637,7 @@ export default function UserDetailPage() {
                       <span className="text-slate-400 dark:text-slate-500">
                         Code {r.code || "—"}
                       </span>
-                      <span className="rounded-full bg-lav-100 px-2.5 py-0.5 font-bold text-violet-700 dark:bg-navy-700 dark:text-violet-300">
+                      <span className="rounded-full bg-lav-100 px-2.5 py-0.5 font-bold text-violet-700 dark:bg-night-600 dark:text-violet-300">
                         {r.qualificationStatus}
                       </span>
                       <span className="text-slate-400 dark:text-slate-500">
@@ -668,7 +668,7 @@ export default function UserDetailPage() {
                 {withdrawals.map((w) => (
                   <li
                     key={w.id}
-                    className="rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-navy-900 dark:ring-violet-900/50"
+                    className="rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-night-800 dark:ring-night-600"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-navy-900 dark:text-white">
@@ -728,10 +728,10 @@ export default function UserDetailPage() {
                 {reports.map((r) => (
                   <li
                     key={r.id}
-                    className="rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-navy-900 dark:ring-violet-900/50"
+                    className="rounded-2xl bg-lav-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-night-800 dark:ring-night-600"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-navy-50 px-2 py-0.5 text-xs font-bold uppercase text-navy-800 dark:bg-navy-700 dark:text-slate-200">
+                      <span className="rounded bg-navy-50 px-2 py-0.5 text-xs font-bold uppercase text-navy-800 dark:bg-night-600 dark:text-slate-200">
                         {r.direction}
                       </span>
                       <span
@@ -740,7 +740,7 @@ export default function UserDetailPage() {
                             ? "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300"
                             : r.status === "resolved"
                               ? "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300"
-                              : "bg-slate-200 text-slate-600 dark:bg-navy-700 dark:text-slate-300"
+                              : "bg-slate-200 text-slate-600 dark:bg-night-600 dark:text-slate-300"
                         }`}
                       >
                         {r.status}

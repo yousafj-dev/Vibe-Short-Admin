@@ -287,6 +287,22 @@ export async function deleteVideoDoc(db: Firestore, videoId: string) {
   await deleteDoc(doc(db, COLLECTIONS.videos, videoId));
 }
 
+/** Delete one comment (subcollection `vibeshort_videos/{videoId}/comments`).
+ *  The app has no comment-delete of its own — this is the admin-side
+ *  moderation action, with an audit entry, mirroring video removal. */
+export async function deleteComment(
+  db: Firestore,
+  adminId: string,
+  videoId: string,
+  commentId: string,
+  reason: string,
+) {
+  await deleteDoc(
+    doc(db, COLLECTIONS.videos, videoId, "comments", commentId),
+  );
+  await writeAudit(db, adminId, "comment_delete", "comment", commentId, reason);
+}
+
 /** Mirrors FirestoreService.suspendUser — the app's block
  * mechanism: status 'suspended' + recorded reason. A suspended
  * user sees the suspended screen in the app and cannot post. */

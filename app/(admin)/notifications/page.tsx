@@ -60,14 +60,14 @@ export default function NotificationsPage() {
         <div className="flex gap-2">
           <button
             onClick={refresh}
-            className="rounded-lg border border-violet-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-lav-100 dark:border-violet-900 dark:text-slate-200 dark:hover:bg-navy-700"
+            className="rounded-lg border border-violet-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-lav-100 dark:border-night-600 dark:text-slate-200 dark:hover:bg-night-600"
           >
             Refresh
           </button>
           {unreadCount > 0 && (
             <button
               onClick={markAllRead}
-              className="rounded-lg bg-gradient-to-r from-violet-600 to-purple-500 px-4 py-2 text-sm font-bold text-white shadow-glow hover:opacity-95"
+              className="rounded-lg bg-gradient-to-r from-[#853beb] to-[#a66bff] px-4 py-2 text-sm font-bold text-white shadow-glow hover:opacity-95"
             >
               Mark all read
             </button>
@@ -76,8 +76,8 @@ export default function NotificationsPage() {
       </div>
 
       {items.length === 0 && !loading && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-lav-100 text-violet-600 dark:bg-navy-700 dark:text-violet-300">
+        <div className="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-night-700 dark:text-slate-400 dark:ring-night-600">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-lav-100 text-violet-600 dark:bg-night-600 dark:text-violet-300">
             <BellIcon className="h-6 w-6" />
           </div>
           <p className="mt-3 font-semibold text-navy-900 dark:text-white">
@@ -97,7 +97,7 @@ export default function NotificationsPage() {
             <Link
               key={item.key}
               href={item.href}
-              className="block rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-navy-800 dark:ring-violet-900/50 dark:hover:ring-violet-600"
+              className="block rounded-2xl bg-white p-5 shadow-card ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-night-700 dark:ring-night-600 dark:hover:ring-violet-600"
             >
               <div className="flex items-start gap-3">
                 <span
