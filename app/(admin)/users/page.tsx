@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   collection,
   query,
@@ -29,6 +30,7 @@ interface AppUser {
 
 export default function UsersPage() {
   const { profile } = useAuth();
+  const router = useRouter();
   const [rows, setRows] = useState<AppUser[] | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -94,18 +96,18 @@ export default function UsersPage() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Suspending is the app&apos;s own block: a suspended user sees the
         suspended screen in the app and cannot post. The reason is recorded
-        on the account.
+        on the account. Tap a user to see their full details.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100 dark:bg-green-900/30 dark:text-green-300 dark:ring-green-900/50">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
           {error}
         </p>
       )}
@@ -113,10 +115,10 @@ export default function UsersPage() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search by name, username, email or uid…"
-        className="mt-5 w-full max-w-md rounded-xl border border-violet-200 bg-white px-3 py-2.5 shadow-soft outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+        className="mt-5 w-full max-w-md rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-navy-900 shadow-soft outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-violet-900 dark:bg-navy-800 dark:text-white"
       />
       {rows && filtered.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
           No users match.
         </div>
       )}
@@ -124,34 +126,35 @@ export default function UsersPage() {
         {filtered.map((u) => (
           <div
             key={u.uid}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
+            onClick={() => router.push(`/users/${u.uid}`)}
+            className="cursor-pointer rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 transition hover:ring-violet-300 dark:bg-navy-800 dark:ring-violet-900/50 dark:hover:ring-violet-600"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-navy-900">
+                  <span className="font-bold text-navy-900 dark:text-white">
                     {u.displayName || (u.username ? `@${u.username}` : "User")}
                   </span>
                   {u.role === "admin" && (
-                    <span className="rounded-full bg-navy-800 px-2.5 py-0.5 text-xs font-bold text-white">
+                    <span className="rounded-full bg-navy-800 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-violet-600">
                       ADMIN
                     </span>
                   )}
                   {u.status === "suspended" ? (
-                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 dark:bg-red-900/50 dark:text-red-300">
                       Suspended
                     </span>
                   ) : (
-                    <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-800">
+                    <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-800 dark:bg-green-900/50 dark:text-green-300">
                       Active
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-slate-500">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
                   {u.username ? `@${u.username} · ` : ""}
                   {u.email || "no email stored"}
                 </div>
-                <div className="text-sm text-slate-500">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
                   Wallet:{" "}
                   <span className="font-semibold">
                     {formatCoins(pkrToCoins(u.availablePkr))} coins
@@ -160,26 +163,35 @@ export default function UsersPage() {
                   {u.pendingPkr > 0 &&
                     ` · ${formatCoins(pkrToCoins(u.pendingPkr))} coins pending`}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-400 dark:text-slate-500">
                   Joined {formatDate(u.createdAt)} · {u.uid}
                 </div>
                 {u.status === "suspended" && u.suspensionReason && (
-                  <div className="text-xs text-red-500">
+                  <div className="text-xs text-red-500 dark:text-red-400">
                     Reason: {u.suspensionReason}
                   </div>
                 )}
+                <div className="mt-1 text-xs font-bold text-violet-600 dark:text-violet-400">
+                  View details →
+                </div>
               </div>
               {u.role !== "admin" &&
                 (u.status === "suspended" ? (
                   <button
-                    onClick={() => setRestoreTarget(u)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRestoreTarget(u);
+                    }}
                     className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500"
                   >
                     Restore
                   </button>
                 ) : (
                   <button
-                    onClick={() => setSuspendTarget(u)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSuspendTarget(u);
+                    }}
                     className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
                   >
                     Suspend

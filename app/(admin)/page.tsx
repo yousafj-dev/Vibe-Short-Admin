@@ -20,8 +20,8 @@ import {
   FlagIcon,
   EyeIcon,
   CoinsIcon,
-  PlayIcon,
 } from "@/components/icons";
+import VideoThumb from "@/components/VideoThumb";
 
 interface VideoLite {
   id: string;
@@ -185,35 +185,37 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Live numbers from the VibeShort app data. Nothing here is estimated.
       </p>
       {error && (
-        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
           {error}
         </p>
       )}
-      {!stats && !error && <p className="mt-6 text-slate-500">Loading…</p>}
+      {!stats && !error && (
+        <p className="mt-6 text-slate-500 dark:text-slate-400">Loading…</p>
+      )}
       {stats && (
         <>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {cards.map((c) => (
               <div
                 key={c.label}
-                className="flex items-start gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
+                className="flex items-start gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
                   <c.Icon className="h-6 w-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-500">
+                  <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                     {c.label}
                   </div>
-                  <div className="mt-0.5 text-3xl font-extrabold tracking-tight text-navy-900">
+                  <div className="mt-0.5 text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white">
                     {c.value}
                   </div>
                   {c.note && (
-                    <div className="mt-1 text-xs font-medium text-violet-500">
+                    <div className="mt-1 text-xs font-medium text-violet-500 dark:text-violet-400">
                       {c.note}
                     </div>
                   )}
@@ -274,10 +276,10 @@ function ViewsOverview({ sample }: { sample: VideoLite[] }) {
 
   const heading = (
     <>
-      <h2 className="text-base font-extrabold tracking-tight text-navy-900">
+      <h2 className="text-base font-extrabold tracking-tight text-navy-900 dark:text-white">
         Video views overview
       </h2>
-      <p className="mt-0.5 text-xs text-slate-400">
+      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
         Total views of videos uploaded per day · last 30 days
       </p>
     </>
@@ -289,28 +291,28 @@ function ViewsOverview({ sample }: { sample: VideoLite[] }) {
     const top = [...sample].sort((a, b) => b.views - a.views).slice(0, 10);
     const max = Math.max(1, ...top.map((v) => v.views));
     return (
-      <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100">
+      <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
         {heading}
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
           Daily history is not available yet, so here are the most-viewed
           videos instead.
         </p>
         {top.length === 0 ? (
-          <p className="mt-6 text-sm text-slate-400">No videos yet.</p>
+          <p className="mt-6 text-sm text-slate-400 dark:text-slate-500">No videos yet.</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {top.map((v) => (
               <li key={v.id} className="flex items-center gap-3">
-                <span className="w-40 shrink-0 truncate text-sm font-medium text-slate-600">
+                <span className="w-40 shrink-0 truncate text-sm font-medium text-slate-600 dark:text-slate-300">
                   {v.caption || "(no caption)"}
                 </span>
-                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-lav-100">
+                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-lav-100 dark:bg-navy-700">
                   <span
                     className="block h-full rounded-full bg-gradient-to-r from-violet-600 to-purple-400"
                     style={{ width: `${Math.max(2, (v.views / max) * 100)}%` }}
                   />
                 </span>
-                <span className="w-16 shrink-0 text-right text-sm font-bold text-navy-900">
+                <span className="w-16 shrink-0 text-right text-sm font-bold text-navy-900 dark:text-white">
                   {v.views.toLocaleString()}
                 </span>
               </li>
@@ -337,10 +339,10 @@ function ViewsOverview({ sample }: { sample: VideoLite[] }) {
   );
 
   return (
-    <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100">
+    <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
       <div className="flex items-start justify-between gap-3">
         <div>{heading}</div>
-        <span className="shrink-0 rounded-full bg-lav-100 px-3 py-1 text-xs font-bold text-violet-700">
+        <span className="shrink-0 rounded-full bg-lav-100 px-3 py-1 text-xs font-bold text-violet-700 dark:bg-navy-700 dark:text-violet-300">
           Last 30 days
         </span>
       </div>
@@ -363,7 +365,7 @@ function ViewsOverview({ sample }: { sample: VideoLite[] }) {
             x2={W - PAD}
             y1={y(max * f)}
             y2={y(max * f)}
-            stroke="#ede9fe"
+            className="stroke-violet-100 dark:stroke-violet-900"
             strokeWidth="1"
           />
         ))}
@@ -385,13 +387,13 @@ function ViewsOverview({ sample }: { sample: VideoLite[] }) {
           strokeWidth="2"
         />
       </svg>
-      <div className="mt-1 flex justify-between text-[11px] font-medium text-slate-400">
+      <div className="mt-1 flex justify-between text-[11px] font-medium text-slate-400 dark:text-slate-500">
         <span>{days[0].label}</span>
         <span>{days[9].label}</span>
         <span>{days[19].label}</span>
         <span>{days[29].label}</span>
       </div>
-      <p className="mt-3 text-xs text-slate-400">
+      <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
         Based on {dated} of the latest {sample.length} videos that carry an
         upload date. Peak day: {days[peakIdx].label} with{" "}
         {days[peakIdx].views.toLocaleString()} views.
@@ -416,11 +418,11 @@ function ContentRatio({ sample }: { sample: VideoLite[] }) {
   const pubLen = total === 0 ? 0 : (published / total) * C;
 
   return (
-    <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100">
-      <h2 className="text-base font-extrabold tracking-tight text-navy-900">
+    <section className="h-full rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
+      <h2 className="text-base font-extrabold tracking-tight text-navy-900 dark:text-white">
         Content ratio
       </h2>
-      <p className="mt-0.5 text-xs text-slate-400">
+      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
         Published vs removed, across the latest {total} videos
       </p>
       <div className="mt-4 flex items-center justify-center">
@@ -431,7 +433,7 @@ function ContentRatio({ sample }: { sample: VideoLite[] }) {
               cy="75"
               r={R}
               fill="none"
-              stroke="#e9d5ff"
+              className="stroke-purple-200 dark:stroke-violet-900"
               strokeWidth="20"
             />
             {total > 0 && (
@@ -449,10 +451,10 @@ function ContentRatio({ sample }: { sample: VideoLite[] }) {
             )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-extrabold text-navy-900">
+            <span className="text-2xl font-extrabold text-navy-900 dark:text-white">
               {total.toLocaleString()}
             </span>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Videos
             </span>
           </div>
@@ -461,15 +463,15 @@ function ContentRatio({ sample }: { sample: VideoLite[] }) {
       <ul className="mt-4 space-y-2 text-sm">
         <li className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />
-          <span className="font-medium text-slate-600">Published</span>
-          <span className="ml-auto font-bold text-navy-900">
+          <span className="font-medium text-slate-600 dark:text-slate-300">Published</span>
+          <span className="ml-auto font-bold text-navy-900 dark:text-white">
             {published.toLocaleString()} · {pct(published)}
           </span>
         </li>
         <li className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-purple-300" />
-          <span className="font-medium text-slate-600">Removed</span>
-          <span className="ml-auto font-bold text-navy-900">
+          <span className="h-2.5 w-2.5 rounded-full bg-purple-300 dark:bg-purple-400" />
+          <span className="font-medium text-slate-600 dark:text-slate-300">Removed</span>
+          <span className="ml-auto font-bold text-navy-900 dark:text-white">
             {removed.toLocaleString()} · {pct(removed)}
           </span>
         </li>
@@ -490,25 +492,25 @@ function LatestVideos({ sample }: { sample: VideoLite[] }) {
     .slice(0, 8);
 
   return (
-    <section className="mt-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100">
+    <section className="mt-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-extrabold tracking-tight text-navy-900">
+        <h2 className="text-base font-extrabold tracking-tight text-navy-900 dark:text-white">
           Latest videos
         </h2>
         <Link
           href="/videos"
-          className="text-sm font-bold text-violet-600 hover:text-violet-500"
+          className="text-sm font-bold text-violet-600 hover:text-violet-500 dark:text-violet-400"
         >
           View all →
         </Link>
       </div>
       {latest.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-400">No videos yet.</p>
+        <p className="mt-4 text-sm text-slate-400 dark:text-slate-500">No videos yet.</p>
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <tr className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 <th className="py-2 pr-3">Video</th>
                 <th className="py-2 pr-3">Username</th>
                 <th className="py-2 pr-3 text-right">Views</th>
@@ -520,35 +522,24 @@ function LatestVideos({ sample }: { sample: VideoLite[] }) {
               {latest.map((v) => {
                 const isRemoved = v.moderationStatus === "removed";
                 return (
-                  <tr key={v.id} className="border-t border-violet-50">
+                  <tr key={v.id} className="border-t border-violet-50 dark:border-violet-900/40">
                     <td className="max-w-[240px] py-2.5 pr-3">
                       <span className="flex items-center gap-3">
-                        {v.thumbnailUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={v.thumbnailUrl}
-                            alt=""
-                            className="h-9 w-14 shrink-0 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-purple-500 text-white">
-                            <PlayIcon className="h-4 w-4" />
-                          </span>
-                        )}
-                        <span className="truncate font-semibold text-navy-900">
+                        <VideoThumb src={v.thumbnailUrl} />
+                        <span className="truncate font-semibold text-navy-900 dark:text-white">
                           {v.caption || "(no caption)"}
                         </span>
                       </span>
                     </td>
-                    <td className="py-2.5 pr-3 text-slate-500">
+                    <td className="py-2.5 pr-3 text-slate-500 dark:text-slate-400">
                       @{v.username}
                     </td>
-                    <td className="py-2.5 pr-3 text-right font-bold text-navy-900">
+                    <td className="py-2.5 pr-3 text-right font-bold text-navy-900 dark:text-white">
                       {v.views.toLocaleString()}
                     </td>
                     <td className="py-2.5 pr-3">
                       {isRemoved ? (
-                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 dark:bg-red-900/50 dark:text-red-300">
                           Removed
                         </span>
                       ) : (
@@ -557,7 +548,7 @@ function LatestVideos({ sample }: { sample: VideoLite[] }) {
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 text-slate-400">
+                    <td className="whitespace-nowrap py-2.5 text-slate-400 dark:text-slate-500">
                       {formatDate(v.createdAt)}
                     </td>
                   </tr>

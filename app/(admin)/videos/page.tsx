@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   collection,
   query,
@@ -12,7 +13,7 @@ import { deleteVideoDoc, removeVideo } from "@/lib/admin";
 import { formatDate, toDate } from "@/lib/format";
 import { useAuth } from "@/components/AuthProvider";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { PlayIcon } from "@/components/icons";
+import VideoThumb from "@/components/VideoThumb";
 
 interface Video {
   id: string;
@@ -20,6 +21,7 @@ interface Video {
   username: string;
   uid: string;
   videoUrl: string;
+  thumbnailUrl: string;
   likes: number;
   views: number;
   commentCount: number;
@@ -48,6 +50,7 @@ export default function VideosPage() {
         username: (data.username as string) ?? "user",
         uid: (data.uid as string) ?? "",
         videoUrl: (data.videoUrl as string) ?? "",
+        thumbnailUrl: (data.thumbnailUrl as string) ?? "",
         likes: (data.likes as number) ?? 0,
         views: (data.views as number) ?? 0,
         commentCount: (data.commentCount as number) ?? 0,
@@ -71,23 +74,23 @@ export default function VideosPage() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         “Remove” is the app&apos;s moderation action (the video leaves every
         feed but the record stays). “Delete” erases the video document
         completely and cannot be undone.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100 dark:bg-green-900/30 dark:text-green-300 dark:ring-green-900/50">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
           {error}
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
           No videos yet.
         </div>
       )}
@@ -95,29 +98,38 @@ export default function VideosPage() {
         {rows?.map((v) => (
           <div
             key={v.id}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <span className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-500 text-white shadow-glow">
-                <PlayIcon className="h-5 w-5" />
-              </span>
+              <VideoThumb src={v.thumbnailUrl} className="h-14 w-20" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-bold text-navy-900">
+                  <span className="truncate font-bold text-navy-900 dark:text-white">
                     {v.caption || "(no caption)"}
                   </span>
                   {v.moderationStatus === "removed" && (
-                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                    <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 dark:bg-red-900/50 dark:text-red-300">
                       Removed
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-slate-500">
-                  by @{v.username} · {v.views.toLocaleString()} views ·{" "}
+                <div className="text-sm text-slate-500 dark:text-slate-400">
+                  by{" "}
+                  {v.uid ? (
+                    <Link
+                      href={`/users/${v.uid}`}
+                      className="font-semibold text-violet-600 hover:text-violet-500 dark:text-violet-400"
+                    >
+                      @{v.username}
+                    </Link>
+                  ) : (
+                    `@${v.username}`
+                  )}{" "}
+                  · {v.views.toLocaleString()} views ·{" "}
                   {v.likes.toLocaleString()} likes ·{" "}
                   {v.commentCount.toLocaleString()} comments
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-400 dark:text-slate-500">
                   Uploaded {formatDate(v.createdAt)} · {v.id}
                 </div>
                 {v.videoUrl && (
@@ -125,7 +137,7 @@ export default function VideosPage() {
                     href={v.videoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-semibold text-navy-700 underline"
+                    className="text-sm font-semibold text-navy-700 underline dark:text-violet-300"
                   >
                     Open video file
                   </a>
@@ -135,7 +147,7 @@ export default function VideosPage() {
                 {v.moderationStatus !== "removed" && (
                   <button
                     onClick={() => setRemoveTarget(v)}
-                    className="rounded-lg border border-red-300 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50"
+                    className="rounded-lg border border-red-300 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30"
                   >
                     Remove
                   </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   collection,
   query,
@@ -32,9 +33,10 @@ interface Withdrawal {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending_review: "bg-amber-100 text-amber-800",
-  paid: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-700",
+  pending_review:
+    "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300",
+  paid: "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300",
+  rejected: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -112,23 +114,23 @@ export default function WithdrawalsPage() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         {rows
           ? `${pendingCount} request(s) waiting for review. Approving marks the request paid and settles its ledger hold; rejecting releases the held coins back to the user — the same flow as the in-app admin panel.`
           : "Loading…"}
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100 dark:bg-green-900/30 dark:text-green-300 dark:ring-green-900/50">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
           {error}
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
           No withdrawal requests yet.
         </div>
       )}
@@ -136,37 +138,42 @@ export default function WithdrawalsPage() {
         {rows?.map((r) => (
           <div
             key={r.id}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="font-bold text-navy-900">{r.userLabel}</div>
-                <div className="text-xs text-slate-400">{r.userId}</div>
-                <div className="mt-2 text-sm text-slate-600">
-                  <span className="font-semibold text-navy-900">
+                <Link
+                  href={`/users/${r.userId}`}
+                  className="font-bold text-navy-900 hover:text-violet-600 dark:text-white dark:hover:text-violet-400"
+                >
+                  {r.userLabel}
+                </Link>
+                <div className="text-xs text-slate-400 dark:text-slate-500">{r.userId}</div>
+                <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold text-navy-900 dark:text-white">
                     {formatPkr(r.amount)}
                   </span>{" "}
                   ({formatCoins(pkrToCoins(r.amount))} coins) ·{" "}
                   {r.payoutMethod}
                 </div>
-                <div className="text-sm text-slate-600">
+                <div className="text-sm text-slate-600 dark:text-slate-300">
                   Account title:{" "}
                   <span className="font-medium">{r.payoutAccountTitle || "—"}</span>
                 </div>
-                <div className="text-sm text-slate-600">
+                <div className="text-sm text-slate-600 dark:text-slate-300">
                   Account: <span className="font-medium">{r.payoutAccount}</span>
                 </div>
-                <div className="mt-1 text-xs text-slate-400">
+                <div className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                   Requested {formatDate(r.createdAt)}
                   {r.reviewedAt ? ` · Reviewed ${formatDate(r.reviewedAt)}` : ""}
                 </div>
                 {r.providerReference && (
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-slate-400 dark:text-slate-500">
                     Provider reference: {r.providerReference}
                   </div>
                 )}
                 {r.reviewReason && (
-                  <div className="text-xs text-red-500">
+                  <div className="text-xs text-red-500 dark:text-red-400">
                     Reject reason: {r.reviewReason}
                   </div>
                 )}

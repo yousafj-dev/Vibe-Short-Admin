@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   collection,
   query,
@@ -29,9 +30,11 @@ interface Report {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  open: "bg-red-100 text-red-700",
-  resolved: "bg-green-100 text-green-800",
-  dismissed: "bg-slate-200 text-slate-600",
+  open: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
+  resolved:
+    "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300",
+  dismissed:
+    "bg-slate-200 text-slate-600 dark:bg-navy-700 dark:text-slate-300",
 };
 
 export default function ReportsPage() {
@@ -108,23 +111,23 @@ export default function ReportsPage() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Reports sent from inside the app. Resolving or dismissing records your
         decision; removing a video takes it out of every feed and resolves
         its open reports.
       </p>
       {doneMsg && (
-        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100">
+        <p className="mt-4 rounded-2xl bg-green-50 px-4 py-3 font-medium text-green-800 ring-1 ring-green-100 dark:bg-green-900/30 dark:text-green-300 dark:ring-green-900/50">
           {doneMsg}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100">
+        <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-700 ring-1 ring-red-100 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-900/50">
           {error}
         </p>
       )}
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100">
+        <div className="mt-6 rounded-3xl bg-white p-8 text-center text-slate-500 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:text-slate-400 dark:ring-violet-900/50">
           No reports yet.
         </div>
       )}
@@ -132,36 +135,56 @@ export default function ReportsPage() {
         {rows?.map((r) => (
           <div
             key={r.id}
-            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100"
+            className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-violet-100 dark:bg-navy-800 dark:ring-violet-900/50"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-navy-50 px-2 py-0.5 text-xs font-bold uppercase text-navy-800">
+                  <span className="rounded bg-navy-50 px-2 py-0.5 text-xs font-bold uppercase text-navy-800 dark:bg-navy-700 dark:text-slate-200">
                     {r.targetType || "item"}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[r.status] ?? "bg-slate-100 text-slate-600"}`}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[r.status] ?? "bg-slate-100 text-slate-600 dark:bg-navy-700 dark:text-slate-300"}`}
                   >
                     {r.status}
                   </span>
                 </div>
-                <div className="mt-2 truncate font-bold text-navy-900">
+                <div className="mt-2 truncate font-bold text-navy-900 dark:text-white">
                   {r.targetLabel}
                 </div>
-                <div className="text-xs text-slate-400">
-                  Target id: {r.targetId} · Owner: {r.targetOwnerId || "—"} ·
-                  Reporter: {r.reporterId}
+                <div className="text-xs text-slate-400 dark:text-slate-500">
+                  Target id: {r.targetId} · Owner:{" "}
+                  {r.targetOwnerId ? (
+                    <Link
+                      href={`/users/${r.targetOwnerId}`}
+                      className="font-semibold text-violet-600 hover:text-violet-500 dark:text-violet-400"
+                    >
+                      {r.targetOwnerId}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}{" "}
+                  · Reporter:{" "}
+                  {r.reporterId ? (
+                    <Link
+                      href={`/users/${r.reporterId}`}
+                      className="font-semibold text-violet-600 hover:text-violet-500 dark:text-violet-400"
+                    >
+                      {r.reporterId}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
                 </div>
-                <div className="mt-2 text-sm text-slate-700">
+                <div className="mt-2 text-sm text-slate-700 dark:text-slate-200">
                   Reason: <span className="font-medium">{r.reason || "—"}</span>
                 </div>
                 {r.resolution && (
-                  <div className="text-sm text-slate-500">
+                  <div className="text-sm text-slate-500 dark:text-slate-400">
                     Decision: {r.resolution}
                   </div>
                 )}
-                <div className="mt-1 text-xs text-slate-400">
+                <div className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                   Reported {formatDate(r.createdAt)}
                 </div>
               </div>
@@ -183,7 +206,7 @@ export default function ReportsPage() {
                   </button>
                   <button
                     onClick={() => setResolveTarget({ report: r, dismiss: true })}
-                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-navy-700"
                   >
                     Dismiss
                   </button>
