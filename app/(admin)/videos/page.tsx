@@ -284,9 +284,9 @@ export default function VideosPage() {
         danger
         onCancel={() => setDeleteTarget(null)}
         onConfirm={async () => {
-          if (!deleteTarget) return;
+          if (!profile || !deleteTarget) return;
           const { db } = getFirebase();
-          await deleteVideoDoc(db, deleteTarget.id);
+          await deleteVideoDoc(db, profile.uid, deleteTarget.id);
           setDeleteTarget(null);
           setDoneMsg("Video deleted.");
           await load();

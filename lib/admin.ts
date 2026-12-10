@@ -160,6 +160,12 @@ export async function approveWithdrawal(
   requestId: string,
   providerReference: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): the
+  // caller's vibeshort_users/{uid}.role is re-read here, so a
+  // stale or tampered login-time check cannot approve a payout.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   const reqRef = doc(db, COLLECTIONS.withdrawalRequests, requestId);
   const fresh = await getDoc(reqRef);
   if (!fresh.exists()) throw new Error("Request not found.");
@@ -199,6 +205,11 @@ export async function rejectWithdrawal(
   requestId: string,
   reason: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): see
+  // approveWithdrawal — the caller's role is re-read here.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   const reqRef = doc(db, COLLECTIONS.withdrawalRequests, requestId);
   const fresh = await getDoc(reqRef);
   if (!fresh.exists()) throw new Error("Request not found.");
@@ -230,6 +241,11 @@ export async function resolveReport(
   dismiss: boolean,
   reason: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): see
+  // approveWithdrawal — the caller's role is re-read here.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   const status = dismiss ? ReportStatus.dismissed : ReportStatus.resolved;
   const batch = writeBatch(db);
   batch.update(doc(db, COLLECTIONS.reports, reportId), {
@@ -258,6 +274,11 @@ export async function removeVideo(
   videoId: string,
   reason: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): see
+  // approveWithdrawal — the caller's role is re-read here.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   const batch = writeBatch(db);
   batch.update(doc(db, COLLECTIONS.videos, videoId), {
     moderationStatus: "removed",
@@ -283,7 +304,11 @@ export async function removeVideo(
 }
 
 /** Hard-deletes a video document (Videos page action). */
-export async function deleteVideoDoc(db: Firestore, videoId: string) {
+export async function deleteVideoDoc(db: Firestore, adminId: string, videoId: string) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026).
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   await deleteDoc(doc(db, COLLECTIONS.videos, videoId));
 }
 
@@ -297,6 +322,10 @@ export async function deleteComment(
   commentId: string,
   reason: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026).
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   await deleteDoc(
     doc(db, COLLECTIONS.videos, videoId, "comments", commentId),
   );
@@ -312,6 +341,11 @@ export async function suspendUser(
   targetUid: string,
   reason: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): see
+  // approveWithdrawal — the caller's role is re-read here.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   if (targetUid === adminId) {
     throw new Error("You cannot suspend your own admin account.");
   }
@@ -336,6 +370,11 @@ export async function restoreUser(
   adminId: string,
   targetUid: string,
 ) {
+  // Role re-check INSIDE the action (audit, 10 Dec 2026): see
+  // approveWithdrawal — the caller's role is re-read here.
+  if (!(await isAdminUser(db, adminId))) {
+    throw new Error("Admin access required.");
+  }
   const batch = writeBatch(db);
   batch.set(
     doc(db, COLLECTIONS.users, targetUid),
