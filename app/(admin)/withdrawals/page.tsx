@@ -241,13 +241,13 @@ export default function WithdrawalsPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => setApproveTarget(r)}
-                      className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500"
+                      className="min-h-[48px] rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500"
                     >
                       Approve (paid)
                     </button>
                     <button
                       onClick={() => setRejectTarget(r)}
-                      className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
+                      className="min-h-[48px] rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
                     >
                       Reject
                     </button>

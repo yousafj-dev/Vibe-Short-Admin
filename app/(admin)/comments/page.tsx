@@ -204,7 +204,7 @@ export default function CommentsPage() {
               </div>
               <button
                 onClick={() => setDeleting(row)}
-                className="shrink-0 self-start rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+                className="min-h-[48px] shrink-0 self-start rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
               >
                 Delete
               </button>
