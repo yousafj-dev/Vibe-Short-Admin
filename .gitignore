@@ -5,3 +5,8 @@ out/
 .env*.local
 *.log
 .DS_Store
+
+# Security hygiene (26 Dec 2026) — plain .env bhi ignore
+.env
+.env.*
+!.env.example
