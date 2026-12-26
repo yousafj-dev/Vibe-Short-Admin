@@ -117,13 +117,18 @@ async function refreshWalletCacheInBatch(
   batch: ReturnType<typeof writeBatch>,
   uid: string,
   statusOverrides: Record<string, string> = {},
+  prefetchedTxs?: VibeTx[],
 ) {
-  const snap = await getDocs(
-    query(collection(db, COLLECTIONS.transactions), where("user_id", "==", uid)),
-  );
-  const txs = snap.docs.map((d) =>
-    txFromDoc(d.id, d.data() as Record<string, unknown>),
-  );
+  const txs =
+    prefetchedTxs ??
+    (
+      await getDocs(
+        query(
+          collection(db, COLLECTIONS.transactions),
+          where("user_id", "==", uid),
+        ),
+      )
+    ).docs.map((d) => txFromDoc(d.id, d.data() as Record<string, unknown>));
   const b = balancesFromTransactions(txs, statusOverrides);
   batch.set(
     doc(db, COLLECTIONS.wallets, uid),
@@ -139,15 +144,202 @@ async function refreshWalletCacheInBatch(
   );
 }
 
-async function findWithdrawalHold(db: Firestore, requestId: string) {
+/** ALL ledger holds naming this request (capped read: more than
+ * one is itself a forgery signal, so callers must see duplicates
+ * instead of silently taking the first match). */
+async function findWithdrawalHolds(db: Firestore, requestId: string) {
   const q = query(
     collection(db, COLLECTIONS.transactions),
     where("type", "==", "withdrawal"),
     where("reference", "==", requestId),
-    limit(1),
+    limit(5),
   );
   const snap = await getDocs(q);
-  return snap.empty ? null : snap.docs[0];
+  return snap.docs;
+}
+
+// ---- Withdrawal verification (security audit, 26 Dec 2026) ----
+// Approval used to flip request + first matching hold to 'paid'
+// with NO check that the hold belonged to the requesting user,
+// matched the requested amount, or that the ledger balance ever
+// covered the payout — a forged request fronted by a tiny hold
+// (or minted coin credits) looked exactly like a real one.
+// Everything below runs BEFORE any write; a failed check throws
+// with the reason and nothing is marked paid.
+
+const EPS = 0.01;
+const MIN_WITHDRAWAL_PKR = 500;
+const MAX_WITHDRAWAL_PKR = 100000;
+
+interface VerifiedWithdrawal {
+  userId: string;
+  amount: number;
+  idempotencyKey: string;
+}
+
+function verifyRequestShape(
+  current: Record<string, unknown>,
+  strict: boolean,
+): VerifiedWithdrawal {
+  const userId = current.user_id;
+  if (typeof userId !== "string" || userId === "") {
+    throw new Error("Withdrawal request has no valid user_id. Not approved.");
+  }
+  const amount = current.amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Withdrawal request amount is invalid. Not approved.");
+  }
+  if (strict && (amount < MIN_WITHDRAWAL_PKR || amount > MAX_WITHDRAWAL_PKR)) {
+    throw new Error(
+      `Withdrawal amount Rs ${amount} is outside the allowed ` +
+        `Rs ${MIN_WITHDRAWAL_PKR}–${MAX_WITHDRAWAL_PKR} range. Not approved.`,
+    );
+  }
+  const idempotencyKey = current.idempotency_key;
+  if (strict && (typeof idempotencyKey !== "string" || idempotencyKey === "")) {
+    throw new Error(
+      "Withdrawal request has no idempotency key. Not approved.",
+    );
+  }
+  return {
+    userId,
+    amount,
+    idempotencyKey: typeof idempotencyKey === "string" ? idempotencyKey : "",
+  };
+}
+
+/** The single hold for a request, verified against its owner.
+ * With strictAmount (approval) the hold must also carry the exact
+ * opposite amount and the same idempotency key as the request.
+ * Rejection allows an amount mismatch so a forged request can
+ * still be disposed of — but never flips another user's hold. */
+async function verifiedHold(
+  db: Firestore,
+  requestId: string,
+  req: VerifiedWithdrawal,
+  strictAmount: boolean,
+) {
+  const holds = await findWithdrawalHolds(db, requestId);
+  if (holds.length === 0) {
+    if (strictAmount) {
+      throw new Error("Ledger hold entry not found for this request.");
+    }
+    return null;
+  }
+  if (holds.length > 1) {
+    throw new Error(
+      `Found ${holds.length} ledger holds for this request — ` +
+        "expected exactly one. Investigate manually; nothing changed.",
+    );
+  }
+  const hold = holds[0];
+  const h = hold.data() as Record<string, unknown>;
+  if (h.user_id !== req.userId) {
+    throw new Error(
+      "Ledger hold belongs to a different user than the request. " +
+        "Not approved; investigate manually.",
+    );
+  }
+  if (h.status !== "pending") {
+    throw new Error(
+      `Ledger hold status is '${String(h.status)}', not 'pending'. ` +
+        "Nothing changed.",
+    );
+  }
+  if (strictAmount) {
+    const holdAmount = h.amount;
+    if (
+      typeof holdAmount !== "number" ||
+      !Number.isFinite(holdAmount) ||
+      Math.abs(holdAmount + req.amount) > EPS
+    ) {
+      throw new Error(
+        `Ledger hold amount (${String(holdAmount)}) does not match ` +
+          `the requested Rs ${req.amount}. Not approved.`,
+      );
+    }
+    if (h.idempotency_key !== req.idempotencyKey) {
+      throw new Error(
+        "Ledger hold idempotency key does not match the request. " +
+          "Not approved.",
+      );
+    }
+  }
+  return hold;
+}
+
+/** Coin credits must look like credits the real app writes:
+ * deterministic doc id, per-type amount cap, idempotency key ==
+ * doc id, and daily totals inside the earning caps (check-in
+ * Rs 1/day, watch Rs 5/day). Anything else counting towards the
+ * balance is treated as minted and blocks approval until a human
+ * has looked at the ledger. Legacy watch ids
+ * (watch_{uid}_{day}_{videoId}, pre-slot build) are accepted but
+ * still bounded by the Rs 5/day aggregate. */
+function assertNoMintedCredits(txs: VibeTx[], userId: string) {
+  const caps: Record<string, number> = {
+    daily_checkin: 1,
+    watch_reward: 0.2,
+    referral_welcome: 5,
+    referral_inviter: 10,
+  };
+  const checkinByDay = new Map<string, number>();
+  const watchByDay = new Map<string, number>();
+  const suspicious: string[] = [];
+  for (const t of txs) {
+    if (t.status !== "available" && t.status !== "pending") continue;
+    if (t.type === "withdrawal") {
+      if (!(t.amount < 0)) suspicious.push(t.id);
+      continue;
+    }
+    const cap = caps[t.type];
+    if (
+      cap === undefined ||
+      !(t.amount > 0) ||
+      t.amount > cap + EPS ||
+      t.currency !== "PKR" ||
+      t.idempotencyKey !== t.id
+    ) {
+      suspicious.push(t.id);
+      continue;
+    }
+    if (t.type === "daily_checkin") {
+      const m = t.id.match(/^checkin_(.+)_(\d{8})$/);
+      if (!m || m[1] !== userId) {
+        suspicious.push(t.id);
+        continue;
+      }
+      checkinByDay.set(m[2], (checkinByDay.get(m[2]) ?? 0) + t.amount);
+    } else if (t.type === "watch_reward") {
+      const m =
+        t.id.match(/^watch_(.+)_(\d{8})_([1-9]|1\d|2[0-5])$/) ??
+        t.id.match(/^watch_(.+)_(\d{8})_(.+)$/);
+      if (!m || m[1] !== userId) {
+        suspicious.push(t.id);
+        continue;
+      }
+      watchByDay.set(m[2], (watchByDay.get(m[2]) ?? 0) + t.amount);
+    } else {
+      // referral_welcome / referral_inviter
+      const prefix = t.type === "referral_welcome" ? "refwel_" : "refinv_";
+      if (t.reference === "" || t.id !== prefix + t.reference) {
+        suspicious.push(t.id);
+      }
+    }
+  }
+  for (const total of checkinByDay.values()) {
+    if (total > 1 + EPS) suspicious.push("checkin daily total over Rs 1");
+  }
+  for (const total of watchByDay.values()) {
+    if (total > 5 + EPS) suspicious.push("watch daily total over Rs 5");
+  }
+  if (suspicious.length > 0) {
+    throw new Error(
+      `Ledger contains ${suspicious.length} credit(s) that do not ` +
+        `match real app earning (first: ${suspicious[0]}). ` +
+        "Possible minted coins — not approved; review the ledger first.",
+    );
+  }
 }
 
 /** Mirrors FirestoreService.approveWithdrawal: request flips to
@@ -166,25 +358,60 @@ export async function approveWithdrawal(
   if (!(await isAdminUser(db, adminId))) {
     throw new Error("Admin access required.");
   }
+  if (providerReference.trim() === "") {
+    throw new Error(
+      "Provider reference is required — only approve after the " +
+        "money has actually been sent.",
+    );
+  }
   const reqRef = doc(db, COLLECTIONS.withdrawalRequests, requestId);
   const fresh = await getDoc(reqRef);
   if (!fresh.exists()) throw new Error("Request not found.");
-  const current = fresh.data();
+  const current = fresh.data() as Record<string, unknown>;
   if (current.status !== WithdrawalStatus.pendingReview) return;
-  const hold = await findWithdrawalHold(db, requestId);
+  // Owner / amount / hold verification (26 Dec 2026): exactly one
+  // pending hold, same user, exact opposite amount, same key.
+  const req = verifyRequestShape(current, true);
+  const hold = await verifiedHold(db, requestId, req, true);
   if (!hold) throw new Error("Ledger hold entry not found for this request.");
+  // Balance verification from the full ledger (never the wallet
+  // cache): with this hold already deducted, available must not
+  // be negative — i.e. real credits cover this payout and every
+  // other pending hold. Minted-looking credits block approval.
+  const txSnap = await getDocs(
+    query(
+      collection(db, COLLECTIONS.transactions),
+      where("user_id", "==", req.userId),
+    ),
+  );
+  const txs = txSnap.docs.map((d) =>
+    txFromDoc(d.id, d.data() as Record<string, unknown>),
+  );
+  assertNoMintedCredits(txs, req.userId);
+  const balances = balancesFromTransactions(txs);
+  if (balances.available < -EPS) {
+    throw new Error(
+      `Insufficient ledger balance: available is Rs ` +
+        `${balances.available.toFixed(2)} after pending holds, ` +
+        `so Rs ${req.amount} is not covered. Not approved.`,
+    );
+  }
 
   const batch = writeBatch(db);
   batch.update(reqRef, {
     status: WithdrawalStatus.paid,
-    provider_reference: providerReference,
+    provider_reference: providerReference.trim(),
     reviewed_by: adminId,
     reviewed_at: serverTimestamp(),
   });
   batch.update(hold.ref, { status: "paid" });
-  await refreshWalletCacheInBatch(db, batch, current.user_id as string, {
-    [hold.id]: "paid",
-  });
+  await refreshWalletCacheInBatch(
+    db,
+    batch,
+    req.userId,
+    { [hold.id]: "paid" },
+    txs,
+  );
   await batch.commit();
   await writeAudit(
     db,
@@ -192,13 +419,17 @@ export async function approveWithdrawal(
     "withdrawal_approve",
     "withdrawal",
     requestId,
-    `Provider reference: ${providerReference}`,
+    `Provider reference: ${providerReference.trim()}`,
   );
 }
 
 /** Mirrors FirestoreService.rejectWithdrawal: request flips to
  * 'rejected' with the reason, the hold flips to 'rejected'
- * (releasing the funds), wallet cache refreshed, audit written. */
+ * (releasing the funds), wallet cache refreshed, audit written.
+ * Owner verification (26 Dec 2026): the hold must belong to the
+ * requesting user — rejection must never release another user's
+ * held funds. An amount mismatch or a missing hold does NOT block
+ * rejection, so a forged request can always be disposed of. */
 export async function rejectWithdrawal(
   db: Firestore,
   adminId: string,
@@ -210,27 +441,40 @@ export async function rejectWithdrawal(
   if (!(await isAdminUser(db, adminId))) {
     throw new Error("Admin access required.");
   }
+  if (reason.trim() === "") {
+    throw new Error("A rejection reason is required (the user sees it).");
+  }
   const reqRef = doc(db, COLLECTIONS.withdrawalRequests, requestId);
   const fresh = await getDoc(reqRef);
   if (!fresh.exists()) throw new Error("Request not found.");
-  const current = fresh.data();
+  const current = fresh.data() as Record<string, unknown>;
   if (current.status !== WithdrawalStatus.pendingReview) return;
-  const hold = await findWithdrawalHold(db, requestId);
-  if (!hold) throw new Error("Ledger hold entry not found for this request.");
+  const req = verifyRequestShape(current, false);
+  const hold = await verifiedHold(db, requestId, req, false);
 
   const batch = writeBatch(db);
   batch.update(reqRef, {
     status: WithdrawalStatus.rejected,
-    review_reason: reason,
+    review_reason: reason.trim(),
     reviewed_by: adminId,
     reviewed_at: serverTimestamp(),
   });
-  batch.update(hold.ref, { status: "rejected" });
-  await refreshWalletCacheInBatch(db, batch, current.user_id as string, {
-    [hold.id]: "rejected",
-  });
+  if (hold) batch.update(hold.ref, { status: "rejected" });
+  await refreshWalletCacheInBatch(
+    db,
+    batch,
+    req.userId,
+    hold ? { [hold.id]: "rejected" } : {},
+  );
   await batch.commit();
-  await writeAudit(db, adminId, "withdrawal_reject", "withdrawal", requestId, reason);
+  await writeAudit(
+    db,
+    adminId,
+    "withdrawal_reject",
+    "withdrawal",
+    requestId,
+    reason.trim(),
+  );
 }
 
 /** Mirrors FirestoreService.resolveReport. */
